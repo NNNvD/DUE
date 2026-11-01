@@ -20,7 +20,7 @@ version: 0.1.0
 word_range: 500-1000
 word_count: 0
 release_notes: []
-publish_now: ''
+publish_now: true
 ---
 
 Do not judge a book by its cover. Like most sayings, we take this as a self-explanatory imperative. However, I am not so sure about its application to what is between the book covers. I love to read, and I read voraciously. My literary taste might not be refined (e.g., Darkly Dreaming Dexter and Star Wars novels), but I can read and do sometimes enjoy what some consider to be the greats of the written word (Hesse, Conrad, Woolf, etc.). I cannot consider myself a true connoisseur of literature, but I know enough that it's about content, it's about meaning. What we value most is what it's about. Of course, it matters how the story is crafted—put together in words, phrases, sentences, paragraphs, and chapters. Some are even considered masters of the craft. Flaubert, example par excellence,  is a legend among colleagues and critics for the concept _le mot juste_ (the exact right word), because of his extreme perfectionism and belief that for everything to be described, there is but a single perfect combination of words, rhythms, and sounds to express it. It is thus with good reason that Archie Ferguson—the protagonist in Paul Auster's _4321, a_ writer who considers many literary heroes—admires Flaubert for his singular ability for writing the best sentences. But I think you would proverbially place this art form under the book cover instead of on it.
