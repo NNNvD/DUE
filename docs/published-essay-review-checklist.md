@@ -1,7 +1,8 @@
 # Published essay review protection
 
-This repository now enforces Code Owner review for any pull request that edits
-`site/essays/published/**`.
+This repository declares Code Owners for pull requests that edit
+`site/essays/published/**`. Enforcement depends on live GitHub branch protection
+and bypass settings; verify those before claiming review is enforced.
 
 ## Verification attempt
 

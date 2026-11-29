@@ -5,6 +5,9 @@ const path = require("path");
 const readline = require("node:readline");
 const yaml = require("js-yaml");
 const dayjs = require("dayjs");
+const { makeEvent } = require("./lib/activity");
+const { applyTransition } = require("./lib/transition");
+const { contentRoot } = require("./lib/editorialTransition");
 
 const draftsDir = path.join(__dirname, "..", "site", "essays", "drafts");
 
@@ -129,7 +132,13 @@ function createDraft({
 
   fs.ensureDirSync(targetDraftsDir);
   const filePath = path.join(targetDraftsDir, `${finalSlug}.md`);
-  fs.writeFileSync(filePath, contents, "utf8");
+  const root = contentRoot(filePath);
+  if (root) {
+    const event = makeEvent({ kind: "draft_started", after: { data: frontMatter, content: "" }, slug: finalSlug, now: createdAt.toDate() });
+    applyTransition(root, [{ path: path.relative(root, filePath), content: contents, expected: null }], event);
+  } else {
+    fs.writeFileSync(filePath, contents, "utf8");
+  }
 
   return {
     slug: finalSlug,

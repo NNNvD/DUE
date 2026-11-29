@@ -1,0 +1,59 @@
+name: Reconcile editorial activity
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/essays/drafts/**
+      - site/essays/published/**
+  workflow_run:
+    workflows: ["Auto publish overdue drafts", "Process CMS save", "Publish selected draft now", "Version bump on merge"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      initialize:
+        description: Initialize prospective coverage after reviewing the preview
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: due-editorial-main
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    # Off until the prospective baseline has been reviewed and initialized.
+    if: ${{ (vars.DUE_ACTIVITY_OBSERVER == 'true' || inputs.initialize == true) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Capture accepted transitions
+        env:
+          INITIALIZE: ${{ inputs.initialize || false }}
+        run: |
+          if [[ "$INITIALIZE" == "true" ]]; then
+            node scripts/reconcileActivity.js --apply --initialize
+          else
+            node scripts/reconcileActivity.js --apply
+          fi
+      - name: Commit complete audit change set
+        run: |
+          set -euo pipefail
+          git add data/activity site/essays/snapshots
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: reconcile editorial activity"
+          git push origin HEAD:main

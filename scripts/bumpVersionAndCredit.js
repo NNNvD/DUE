@@ -1,6 +1,8 @@
 const fs = require("fs");
 const matter = require("gray-matter");
+const { execFileSync } = require("node:child_process");
 const { writeSnapshot } = require("./lib/snapshot");
+const { acceptRevision, contentRoot } = require("./lib/editorialTransition");
 const { bumpVersion, normalizeUpdateIntent } = require("./lib/version");
 const { normalizeCoauthors, normalizeAcknowledgments } = require("./lib/creditUtils");
 
@@ -131,6 +133,10 @@ function processFile(fp, labelIntent, user, fsModule = fs) {
   const doc = matter(raw);
   const intent = resolveIntent(doc.data, labelIntent);
   const { data: updated } = applyContribution(doc.data, { intent, user });
+  if (contentRoot(fp) && fsModule === fs) {
+    acceptRevision(fp, raw, updated, doc.content, { type: intent, summary: updated.release_notes[0] });
+    return;
+  }
   const out = matter.stringify(doc.content, updated);
   fsModule.writeFileSync(fp, out, "utf8");
   console.log(`Updated ${fp} → version ${updated.version}`);
@@ -147,6 +153,9 @@ function processFileWithComment(fp, comment, fsModule = fs, options = {}) {
   const raw = fsModule.readFileSync(fp, "utf8");
   const doc = matter(raw);
   const { data: updated } = applyCommentContribution(doc.data, comment);
+  if (contentRoot(fp) && fsModule === fs && options.writeSnapshot !== false) {
+    return acceptRevision(fp, raw, updated, doc.content, { type: resolveIntentFromComment(comment), summary: updated.release_notes[0] }).data;
+  }
   const out = matter.stringify(doc.content, updated);
   fsModule.writeFileSync(fp, out, "utf8");
 
@@ -169,11 +178,23 @@ function run(env = process.env, fsModule = fs) {
     return 0;
   }
 
+  if (env.PR_MERGE_SHA) assertMergeContent(env.PR_MERGE_SHA, changed);
   for (const fp of changed) {
     processFile(fp, labelIntent, user, fsModule);
   }
 
   return 0;
+}
+
+function assertMergeContent(mergeSha, files, root = process.cwd()) {
+  if (!/^[a-f0-9]{40,64}$/.test(mergeSha)) throw new Error("Invalid merge commit");
+  for (const file of files) {
+    try {
+      execFileSync("git", ["diff", "--exit-code", mergeSha, "HEAD", "--", file], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+    } catch {
+      throw new Error(`Published content changed after this PR merged; refusing to bump or credit unrelated content: ${file}`);
+    }
+  }
 }
 
 if (require.main === module) {
@@ -191,3 +212,4 @@ exports.resolveIntent = resolveIntent;
 exports.processFile = processFile;
 exports.processFileWithComment = processFileWithComment;
 exports.run = run;
+exports.assertMergeContent = assertMergeContent;

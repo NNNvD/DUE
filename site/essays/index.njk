@@ -15,6 +15,7 @@ pageStylesheets:
   <p class="eyebrow">Library</p>
   <h2>Essay library</h2>
   <p class="lede">Explore published essays and works in progress, including their publication status, authors, and topics.</p>
+  <p class="muted">Revision history as of {{ deployment.built_at | date("yyyy-LL-dd") }}. Earlier history may be incomplete.</p>
   <div class="length-legend" aria-label="Essay length legend">
     <span class="legend-badge legend-badge--square magenta">Tiny · 250–500 words</span>
     <span class="legend-badge legend-badge--triangle orange">Minute · 500–1000 words</span>
@@ -61,6 +62,7 @@ pageStylesheets:
               <select id="essay-sort-select" data-filter-sort>
                 <option value="newest">Newest first</option>
                 <option value="oldest">Oldest first</option>
+                <option value="updated">Recently updated</option>
               </select>
             </label>
           </div>
@@ -71,6 +73,14 @@ pageStylesheets:
         </button>
 
         <div class="filters__grid" id="advanced-filters" data-filter-advanced>
+          <details class="filter-group" open>
+            <summary class="filter-panel__label">Revisions</summary>
+            <label>Update type <select data-revision-type><option value="">Any update type</option><option value="minor_update">Minor update</option><option value="major_update">Major update</option><option value="new_version">New version</option></select></label>
+            <label>Period <select data-revision-period><option value="">Any time</option><option value="7">Last seven days</option><option value="30">Last 30 days</option></select></label>
+            <label>From <input type="date" data-revision-from></label>
+            <label>Through <input type="date" data-revision-to></label>
+            <p class="muted">Calendar dates use Europe/Amsterdam. Filters match any revision in the selected period. Older history may be incomplete.</p>
+          </details>
           <details class="filter-group" open>
             <summary class="filter-panel__label">Length</summary>
             <div class="filter-options" data-filter-length-group>
@@ -194,16 +204,20 @@ pageStylesheets:
           {% if entry.author %}<span>By <strong>{{ entry.author | authorName }}</strong></span>{% endif %}
           {% if entry.browser_keywords and entry.browser_keywords.length %}<span>Keywords: <strong>{{ entry.browser_keywords | join(", ") }}</strong></span>{% endif %}
         </div>
+        {% if entry.revisions and entry.revisions.length %}
+          {% set revision = entry.revisions[0] %}
+          <p class="list-card__revision"><strong>{{ revision.type | replace("_", " ") | escape }}</strong> · {{ (revision.occurred_at or "Date unknown") | escape }} · {{ revision.before if revision.before != null else "Unknown" }} → {{ revision.after }} words<br>{{ revision.summary | escape }} <a href="{{ ('/essays/published/' ~ entry.slug ~ '/history/') | url }}">Version history</a></p>
+        {% endif %}
       </article>
     {% endfor %}
   </div>
 </section>
 
 <script type="application/json" data-essay-search>
-  {{ essayIndex | dump | safe }}
+  {{ essayIndex | jsonForHtml | safe }}
 </script>
 <script type="application/json" data-essay-previews>
-  {{ essayPreviews | dump | safe }}
+  {{ essayPreviews | jsonForHtml | safe }}
 </script>
 
 <script type="module" src="{{ '/assets/search.js' | url }}"></script>

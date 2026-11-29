@@ -376,6 +376,7 @@ function assetVersion() {
 }
 
 module.exports = function(eleventyConfig) {
+  eleventyConfig.addFilter("jsonForHtml", (value) => JSON.stringify(value).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026"));
   eleventyConfig.addGlobalData("assetVersion", assetVersion());
   const parseVersion = (value) => {
     const parts = String(value || "0.0.0").split(".");

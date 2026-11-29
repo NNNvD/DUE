@@ -5,6 +5,7 @@ const meta = require("../_data/meta");
 const { wordCount, wordRangeFromCount } = require("../../scripts/checkWordRange");
 const { enforceTopicAndKeywords, keywordPreview } = require("../../scripts/topicKeywordConstraints");
 const { isEssayHidden } = require("../../scripts/lib/essayVisibility");
+const { hash } = require("../../scripts/lib/activity");
 
 const constraintCache = new Map();
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -43,9 +44,15 @@ function applyTopicKeywordConstraints(data = {}) {
 
 function resolvePermalink(data = {}) {
   const inputPath = data?.page?.inputPath || "";
-  const isEssay = inputPath.includes("/essays/published/") || inputPath.includes("/essays/drafts/");
+  const isEssay = inputPath.includes("/essays/published/") || inputPath.includes("/essays/drafts/") || inputPath.includes("/essays/snapshots/");
   if (!isEssay) return data.permalink;
   if (!inputPath.endsWith(".md")) return data.permalink;
+  if (isEssayHidden(data)) return false;
+  if (inputPath.includes("/essays/snapshots/")) {
+    const slug = data.origin_slug;
+    const canonical = slug && `site/essays/published/${slug}.md`;
+    if (!canonical || !fs.existsSync(canonical) || isEssayHidden(matter.read(canonical).data)) return false;
+  }
   if (data.pagination) return data.permalink;
   if (data.permalink === false) return false;
 
@@ -66,6 +73,11 @@ function resolvePermalink(data = {}) {
 
 module.exports = {
   eleventyComputed: {
+    bodyHash: (data) => {
+      const inputPath = data?.page?.inputPath;
+      if (!inputPath?.endsWith(".md")) return null;
+      return hash(matter.read(inputPath).content.replace(/\r\n/g, "\n"));
+    },
     permalink: (data) => resolvePermalink(data),
     topic: (data) => applyTopicKeywordConstraints(data).topic,
     keywords: (data) => applyTopicKeywordConstraints(data).keywords,
