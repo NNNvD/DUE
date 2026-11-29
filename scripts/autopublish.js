@@ -3,6 +3,10 @@ const path = require("path");
 const matter = require("gray-matter");
 const dayjs = require("dayjs");
 const fg = require("fast-glob");
+const { makeEvent } = require("./lib/activity");
+const { applyTransition } = require("./lib/transition");
+const { snapshotChange } = require("./lib/snapshot");
+const { wordCount } = require("./checkWordRange");
 
 const utc = require("dayjs/plugin/utc");
 
@@ -133,6 +137,7 @@ function publishFile(fp, now, options = {}) {
     d.version = d.initial_status === "complete" ? "1.0.0" : "0.1.0";
   }
   d.published_at = now.format("YYYY-MM-DD");
+  d.word_count = wordCount(doc.content);
   d.release_notes = Array.isArray(d.release_notes) ? d.release_notes : [];
   d.release_notes.unshift(releaseNote);
   d.permalink = `/essays/published/${slug}/`;
@@ -145,9 +150,12 @@ function publishFile(fp, now, options = {}) {
   if (fs.existsSync(dest)) {
     throw new Error(`Refusing to overwrite existing published essay: ${dest}`);
   }
-  fs.ensureDirSync(pubDir);
-  fs.writeFileSync(dest, out, "utf8");
-  fs.removeSync(fp);
+  const event = makeEvent({ kind: "essay_published", after: doc, slug, now: now.toDate(), source: process.env.GITHUB_SHA || "local" });
+  applyTransition(process.cwd(), [
+    { path: snapshotChange(dest, d, doc.content).path, content: snapshotChange(dest, d, doc.content).content, immutable: true },
+    { path: dest, expected: null, content: out },
+    { path: fp, expected: raw, content: null },
+  ], event);
 
   if (!quiet) {
     console.log(`Published draft: ${slug}`);

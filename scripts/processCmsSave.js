@@ -5,6 +5,8 @@ const matter = require("gray-matter");
 const { publishDraftNow } = require("./autopublish");
 const { writeSnapshot } = require("./lib/snapshot");
 const { bumpVersion, normalizeUpdateIntent } = require("./lib/version");
+const { acceptRevision } = require("./lib/editorialTransition");
+const { wordCount } = require("./checkWordRange");
 
 const DRAFTS_DIR = "site/essays/drafts";
 const PUBLISHED_DIR = "site/essays/published";
@@ -40,6 +42,7 @@ function processPublishedFile(fp, options = {}) {
   const updated = {
     ...data,
     version,
+    word_count: wordCount(doc.content),
     update_intent: "minor_update",
     release_notes: [note, ...releaseNotes],
     last_modified_at: now.toISOString().slice(0, 10),
@@ -47,11 +50,11 @@ function processPublishedFile(fp, options = {}) {
   delete updated.update_pending;
   delete updated.update_note;
 
-  fs.writeFileSync(fp, matter.stringify(doc.content, updated), "utf8");
-
   let snapshotPath = null;
   if (snapshot) {
-    snapshotPath = writeSnapshot(fp, updated, doc.content);
+    snapshotPath = acceptRevision(fp, raw, updated, doc.content, { now, type: intent, summary: note }).snapshotPath;
+  } else {
+    fs.writeFileSync(fp, matter.stringify(doc.content, updated), "utf8");
   }
 
   return { fp, version, note, snapshotPath };

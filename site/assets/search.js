@@ -1,4 +1,5 @@
 import { initializeCountdowns } from "./countdown.js";
+import { matchingRevisions, UPDATE_LABELS } from "./revision-utils.mjs";
 import {
   authorIdentity,
   collectUniqueAuthorIdentities,
@@ -148,6 +149,9 @@ function renderMeta(entry) {
 }
 
 function renderCard(entry, baseUrl) {
+  const revision = entry.matchingRevision || entry.revisions?.[0];
+  const historyHref = `${baseUrl.replace(/\/$/, "")}/essays/published/${encodeURIComponent(entry.slug)}/history/`;
+  const revisionMarkup = revision ? `<p class="list-card__revision"><strong>${escapeHtml(UPDATE_LABELS[revision.type] || "Update")}</strong> · ${escapeHtml(revision.occurred_at?.slice(0, 10) || "Date unknown")} · ${escapeHtml(revision.before ?? "Unknown")} → ${escapeHtml(revision.after ?? "Unknown")} words (${escapeHtml(revision.delta === null ? "change unknown" : `${revision.delta >= 0 ? "+" : ""}${revision.delta}`)})<br>${escapeHtml(revision.summary)} <a href="${escapeHtml(historyHref)}">Version history${entry.matchingCount ? ` (${entry.matchingCount} matching)` : ""}</a></p>` : "";
   const lengthClass = escapeHtml(entry.lengthMeta?.titleClass || "");
   const isDraftLike = entry.status === "draft" || entry.status === "proposed" || entry.time_status === "draft";
   const badges = renderBadges(entry);
@@ -175,6 +179,7 @@ function renderCard(entry, baseUrl) {
       <div class="meta meta--status">${badges}</div>
       ${tracker}
       <div class="meta meta--details">${meta}</div>
+      ${revisionMarkup}
     </article>
   `;
 }
@@ -322,9 +327,16 @@ function applyFilters({
   authors,
   keywords,
   sort,
+  revisionFilter = {},
 }) {
+  const hasRevisionFilter = Object.values(revisionFilter).some(Boolean);
+  data = data.map((entry) => {
+    const revisions = matchingRevisions(entry, revisionFilter);
+    return { ...entry, matchingRevision: revisions[0], matchingCount: revisions.length };
+  });
   const normalizedQuery = query.trim();
   const filtered = data.filter((entry) => {
+    if (hasRevisionFilter && !entry.matchingCount) return false;
     if (!matchesQuery(entry, normalizedQuery)) return false;
 
     if (lengthBins.length && !lengthBins.includes(entry.lengthMeta?.bin)) return false;
@@ -351,6 +363,7 @@ function applyFilters({
   });
 
   const sorted = filtered.sort((a, b) => {
+    if (sort === "updated") return Date.parse(b.matchingRevision?.occurred_at || "1970-01-01") - Date.parse(a.matchingRevision?.occurred_at || "1970-01-01");
     const aDate = a.dateValue || 0;
     const bDate = b.dateValue || 0;
     if (sort === "oldest") return aDate - bDate;
@@ -485,6 +498,7 @@ function ready() {
   const authorGroup = document.querySelector("[data-filter-author-group]");
   const keywordGroup = document.querySelector("[data-filter-keyword-group]");
   const sortSelect = document.querySelector("[data-filter-sort]");
+  const revisionControls = ["type", "period", "from", "to"].map((key) => document.querySelector(`[data-revision-${key}]`));
 
   const lengthCheckboxes = lengthGroup ? Array.from(lengthGroup.querySelectorAll("input[type='checkbox']")) : [];
   const finishedCheckboxes = finishedGroup ? Array.from(finishedGroup.querySelectorAll("input[type='checkbox']")) : [];
@@ -536,6 +550,7 @@ function ready() {
   };
 
   const clearFilters = () => {
+    revisionControls.forEach((control) => { if (control) control.value = ""; });
     if (searchInput) searchInput.value = "";
     if (sortSelect) sortSelect.value = "newest";
     const allCheckboxes = [
@@ -570,6 +585,7 @@ function ready() {
       authors,
       keywords,
       sort: sortSelect?.value || "newest",
+      revisionFilter: Object.fromEntries(["type", "period", "from", "to"].map((key, index) => [key, revisionControls[index]?.value || ""])),
     });
     const activeFilters = collectActiveFilters({
       query,
@@ -589,9 +605,11 @@ function ready() {
       activeFiltersNode,
       clearButton,
     });
+    if (revisionControls.some((control) => control?.value) && clearButton) clearButton.hidden = false;
   };
 
   const filterElements = [
+    ...revisionControls,
     searchInput,
     sortSelect,
     ...lengthCheckboxes,

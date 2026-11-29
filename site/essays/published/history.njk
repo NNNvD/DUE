@@ -39,12 +39,14 @@ layout: base.njk
         {% if snap.data.release_notes and snap.data.release_notes.length %}
           {% set note = snap.data.release_notes[0] %}
         {% endif %}
-        {% set historyDate = snap.data.published_at or null %}
+        {% set historyDate = snap.data.updated_at or snap.data.last_modified_at or null %}
         <li>
           <div class="history-line">
             <a class="history-version" href="{{ snap.url | url }}">v{{ snap.data.version | formatVersion(snap.data.initial_status) }}</a>
             {% if historyDate %}
               <span class="history-date">{{ historyDate | date("yyyy-LL-dd") }}</span>
+            {% else %}
+              <span>Revision date unknown</span>
             {% endif %}
           </div>
           {% if note %}

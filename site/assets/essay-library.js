@@ -173,7 +173,8 @@ function applyLanguageFilter(container, group, entryMap, countNode, activeFilter
 
   if (clearButton) {
     const hasOtherFilters = Boolean(activeFiltersNode?.querySelector('[data-filter-type]:not([data-filter-type="language"])'));
-    clearButton.hidden = languages.length === 0 && !hasOtherFilters;
+    const hasRevisionFilters = ["type", "period", "from", "to"].some((key) => document.querySelector(`[data-revision-${key}]`)?.value);
+    clearButton.hidden = languages.length === 0 && !hasOtherFilters && !hasRevisionFilters;
   }
 }
 

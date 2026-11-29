@@ -1,4 +1,6 @@
 node_modules/
+.activity-transactions/
+*.transition-tmp
 _site/
 autopublished/
 site/autopublished/
@@ -9,3 +11,6 @@ playwright-report/
 test-results/
 workers/comment-intake/.dev.vars
 .codex/
+.env
+.env.*
+!.env.example

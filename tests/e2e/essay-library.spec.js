@@ -45,11 +45,12 @@ test.describe("essay library", () => {
   });
 
   test("filters by language and labels Dutch essays as Nederlands", async ({ page }) => {
+    if (!(await page.locator("#advanced-filters").isVisible())) await page.locator("[data-filter-toggle]").click();
     const languageGroup = page.locator("[data-filter-language-group]");
     await expect(languageGroup.getByText("English", { exact: true })).toBeVisible();
     await expect(languageGroup.getByText("Nederlands", { exact: true })).toBeVisible();
 
-    const wachtkamer = page.locator('[data-essay-id="proposed-wachtkamer"]');
+    const wachtkamer = page.locator('[data-search-results] > [data-essay-id$="-wachtkamer"]');
     await expect(wachtkamer).toHaveAttribute("data-language", "nl");
     await expect(wachtkamer.getByText("Nederlands", { exact: true })).toBeVisible();
 

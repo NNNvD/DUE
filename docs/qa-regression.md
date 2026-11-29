@@ -8,7 +8,7 @@ Use this list to confirm the site behavior matches the About/Contribute promises
 - Breadcrumbs avoid non-routed segments (no `/essays/published/` 404s).
 
 ## Essays & comments
-- Published essays render the discussion section with giscus when fully configured.
+- Published essays prepare feedback through the configured GitHub issue route; optional giscus requires separate activation.
 - Drafts do not show giscus or comment forms.
 - Comment jump link scrolls to the discussion section.
 
@@ -21,6 +21,8 @@ Use this list to confirm the site behavior matches the About/Contribute promises
 - Version badges display semantic `x.y.z` format everywhere.
 - Snapshot history lists prior versions and links to snapshot pages.
 - Snapshot links resolve with `/essays/published/<slug>/vX.Y.Z/`.
+- Revision periods match any relevant revision, even when an essay has a newer nonmatching revision.
+- Filtered cards are actually hidden, and language filters compose with revision filters.
 
 ## Word ranges & badges
 - Tiny/Minute/Short copy matches 250–500 / 500–1000 / 1000–1500.

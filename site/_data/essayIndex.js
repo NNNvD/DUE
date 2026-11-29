@@ -6,6 +6,8 @@ const { wordCount, wordRangeFromCount } = require("../../scripts/checkWordRange"
 const { resolveDeadlineAt, resolveTimeStatus } = require("../../scripts/lib/essayLifecycle");
 const { enforceTopicAndKeywords, keywordPreview } = require("../../scripts/topicKeywordConstraints");
 const { isEssayHidden } = require("../../scripts/lib/essayVisibility");
+const { readEvents } = require("../../scripts/lib/activity");
+const { revisionsFor } = require("../../scripts/lib/activity/projection");
 
 function normalizeWordRange(value) {
   if (!value) return null;
@@ -135,6 +137,7 @@ function isEssayEntry(file, data = {}) {
 }
 
 function loadEssays(status = "published") {
+  const events = readEvents();
   const basePattern = status === "draft"
     ? "site/essays/drafts/**/*.{md,njk}"
     : "site/essays/published/**/*.{md,njk}";
@@ -186,6 +189,7 @@ function loadEssays(status = "published") {
 
       return {
         id: `${normalizedStatus}-${slug}`,
+        revisions: normalizedStatus === "published" ? revisionsFor(events, slug) : [],
         slug,
         status: normalizedStatus,
         title: constrained.title || slug,

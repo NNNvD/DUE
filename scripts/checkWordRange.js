@@ -305,9 +305,9 @@ function basicMarkdownSanitize(md) {
   let text = md;
   text = text.replace(/```[\s\S]*?```/g, " ");
   text = text.replace(/`[^`]*`/g, " ");
-  text = text.replace(/^\[\^[^\]]+\]:[\s\S]*?(?=^\S|\Z)/gm, " ");
-  text = text.replace(/\[\^[^\]]+\]/g, " ");
-  text = text.replace(/(^|\n)#{1,6}\s*(citations|footnotes|references|bibliography|sources)\s*$[\s\S]*?(?=^#{1,6}\s|\Z)/gim, " ");
+  text = text.replace(/^\[\^[^\]]+\]:[^\n]*(?:\n[ \t]+[^\n]*)*/gm, " ");
+  text = text.replace(/\[\^[^\]]+\]/g, "");
+  text = text.replace(/(^|\n)#{1,6}\s*(citations|footnotes|references|bibliography|sources)\s*$[\s\S]*?(?=^#{1,6}\s|(?![\s\S]))/gim, " ");
   text = text.replace(/!\[[^\]]*\]\([^\)]+\)/g, " ");
   text = text.replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1");
   text = text.replace(/<[^>]+>/g, " ");
@@ -321,15 +321,10 @@ function fallbackWordCount(md) {
 }
 
 function wordCount(md) {
-  if (typeof advancedWordCount === "function") {
-    try {
-      return advancedWordCount(md);
-    } catch (error) {
-      // Fall back to the lightweight counter if the advanced pipeline fails.
-    }
+  if (typeof advancedWordCount !== "function") {
+    throw new Error("The canonical Markdown counter requires installed dependencies and Node.js 20.19 or newer. Run npm ci; counts must not silently fall back to another algorithm.");
   }
-
-  return fallbackWordCount(md);
+  return advancedWordCount(md);
 }
 
 function wordRangeFromCount(count) {
@@ -479,6 +474,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  WORD_COUNT_ALGORITHM: "due-markdown-ast-v1",
   wordCount,
   bounds,
   validateWordRange,

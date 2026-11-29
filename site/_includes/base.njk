@@ -4,6 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if bodyHash %}<meta name="due-essay-hash" content="{{ bodyHash }}">{% endif %}
   {% set pageTitle = title or ogTitle or site.title %}
   {% set socialTitle = ogTitle or pageTitle %}
   {% set canonicalUrl = canonical or canonical_url or meta.buildCanonicalUrl({ page: page, site: site, canonical: canonical, canonical_url: canonical_url }) %}
