@@ -1,0 +1,36 @@
+[
+  {
+    "path": "site/essays/published/aesthetics-the-american-psychological-association.md",
+    "sha256": "b3bc520ff988f01e0838076a5a47cd4a6c56e6817733e46fadcae2b0e4bf3b2a",
+    "findings": [
+      {
+        "line": 29,
+        "rule": "trailing-whitespace"
+      },
+      {
+        "line": 44,
+        "rule": "trailing-whitespace"
+      }
+    ]
+  },
+  {
+    "path": "site/essays/published/wachtkamer.md",
+    "sha256": "21ac69aa3fffa8b8b26ff1c0b28bc60ef1a9630ce1bb5b84f4f653040b1a1444",
+    "findings": [
+      {
+        "line": 44,
+        "rule": "trailing-whitespace"
+      }
+    ]
+  },
+  {
+    "path": "site/essays/snapshots/wachtkamer/v0.2.0.md",
+    "sha256": "6c27d3f782cfc1504aa3838091e4775cb678e3b39dd7a63a5919216f2d8e7295",
+    "findings": [
+      {
+        "line": 46,
+        "rule": "trailing-whitespace"
+      }
+    ]
+  }
+]

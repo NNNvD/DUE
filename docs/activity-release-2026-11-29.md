@@ -34,6 +34,7 @@ Report generation also previews reconciliation against the current committed sou
 - All 46 desktop/mobile public browser checks passed. Feedback preparation uses a stub and sends no public issue.
 - The standard front-matter, overdue/deletion, word-count, build, accessibility and feed checks passed.
 - Tests cover baseline snapshot creation, refusing unreviewed collisions, exact reviewed preservation of both legacy texts, refusal of future conflicting revisions and incomplete reports for uncaptured source changes.
+- Four pre-existing whitespace findings are preserved using exact file-hash and line/rule baselines in `scripts/markdownLintBaseline.json`. Editing any of those files invalidates its exemption; no broad lint exclusion or published-content cleanup is used.
 - The development checkout, its earlier staged README edit and unfinished writer/social work remain preserved separately. A verified archive and Git bundle were created before release preparation.
 
 Live inspection found no main-branch protection or repository rulesets. This release does not change those permissions or claim writer isolation. Its separate candidate checks and normal PR merge are required before activation; writer access enforcement remains a later workstream.
@@ -48,3 +49,5 @@ Live inspection found no main-branch protection or repository rulesets. This rel
 6. Keep private scheduling optional. Retain the existing publication schedule, and preserve all accepted events/snapshots if a consumer is disabled or rolled back.
 
 No real baseline exception, observer activation, merge or public deployment has been performed at this candidate stage. Production writer login, membership changes and LinkedIn remain outside this release.
+
+Draft candidate: [PR #216](https://github.com/NNNvD/DUE/pull/216). Initial GitHub CI build and word checks passed; the lint failure on existing whitespace is addressed by the frozen-baseline follow-up. Final checks are recorded on the PR itself.
