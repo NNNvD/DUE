@@ -11,17 +11,20 @@ themes: []
 author: noahvandongen
 coauthors: []
 acknowledgments: []
-status: proposed
-initial_status: unfinished
-started_at: 2026-11-03
-proposed_at: 2026-11-03
+status: published
+initial_status: complete
+started_at: 2026-11-03T00:00:00.000Z
+proposed_at: 2026-11-03T00:00:00.000Z
 publication_countdown: ''
-deadline_at: 2026-12-03
-version: 0.1.0
-word_range: 500-1000
-word_count: 0
-release_notes: []
-publish_now: true
+deadline_at: 2026-12-03T00:00:00.000Z
+version: 1.0.0
+word_range: 1000-1500
+word_count: 1170
+release_notes:
+  - Published manually before deadline on 2026-11-30.
+published_at: 2026-11-30
+permalink: >-
+  /essays/published/of-red-queens-and-paradoxes-how-the-academic-grant-scheme-is-an-increasingly-expensive-lottery/
 ---
 
 Much of the research conducted at universities is funded by grants. National and international funding agencies issue calls for research proposals, specifying requirements and deadlines. In all but a few cases, the available funding is insufficient to fund all submitted proposals. An independent committee of experts evaluates these proposals through an arduous and often opaque scoring procedure. The proposals that score high enough receive funding. The others receive a letter thanking the applicants for their contribution. The intention is noble. Only the best and most deserving research should be funded. As with many things in life, reality falls short of these noble intentions. The funding scheme effectively operates as a lottery, and an increasingly expensive one at that. Maybe it is time to embrace reality, call a spade a spade, and formalize our research funding procedures as lotteries. Of course, this comes with its own problems.
