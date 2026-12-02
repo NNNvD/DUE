@@ -8,7 +8,7 @@ test.describe("essay library", () => {
 
   test("uses the revised library language", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Essay library" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Filter and search essays and drafts" })).toBeVisible();
+    await expect(page.getByRole("searchbox", { name: "Search essays" })).toBeVisible();
   });
 
   test("lists published essays before drafts", async ({ page }) => {
@@ -38,6 +38,18 @@ test.describe("essay library", () => {
   });
 
   test("shows the draft countdown only as a pill", async ({ page }) => {
+    // An accepted draft may publish between runs. Test the public draft state
+    // with an in-browser fixture instead of depending on a real open deadline.
+    await page.route("**/DUE/essays/", async (route) => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(/(<script type="application\/json" data-essay-search>)([\s\S]*?)(<\/script>)/, (_, start, json, end) => {
+        const entries = JSON.parse(json);
+        const draft = { ...entries[0], id: "synthetic-draft", slug: "synthetic-draft", title: "Synthetic deadline fixture", url: "/DUE/essays/drafts/synthetic-draft/", status: "draft", time_status: "draft", published_at: null, version: "0.1.0", deadline_at: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10) };
+        return start + JSON.stringify([...entries, draft]).replace(/</g, "\\u003c") + end;
+      });
+      await route.fulfill({ response, body: html });
+    });
+    await page.goto("/DUE/essays/");
     const draftCard = page.locator("[data-search-results] > .list-card[data-status='draft'], [data-search-results] > .list-card[data-status='proposed']").first();
     await expect(draftCard).toBeVisible();
     await expect(draftCard.locator(".deadline-badge")).toBeVisible();
@@ -45,11 +57,12 @@ test.describe("essay library", () => {
   });
 
   test("filters by language and labels Dutch essays as Nederlands", async ({ page }) => {
+    if (!(await page.locator("#advanced-filters").isVisible())) await page.locator("[data-filter-toggle]").click();
     const languageGroup = page.locator("[data-filter-language-group]");
     await expect(languageGroup.getByText("English", { exact: true })).toBeVisible();
     await expect(languageGroup.getByText("Nederlands", { exact: true })).toBeVisible();
 
-    const wachtkamer = page.locator('[data-essay-id="proposed-wachtkamer"]');
+    const wachtkamer = page.locator('[data-search-results] > [data-essay-id$="-wachtkamer"]');
     await expect(wachtkamer).toHaveAttribute("data-language", "nl");
     await expect(wachtkamer.getByText("Nederlands", { exact: true })).toBeVisible();
 

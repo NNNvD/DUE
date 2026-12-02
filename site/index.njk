@@ -65,7 +65,6 @@ description: "See what is shipping now, browse recent essays, and jump into the 
   <article class="home-card latest-card{% if latest %} latest-card--clickable{% endif %}">
     <div class="section-heading">
       <p class="eyebrow">Latest release</p>
-      <h3>Start with the newest essay</h3>
     </div>
     {% if latest %}
       {% set length = latest.data.word_range | wordRangeMeta %}
@@ -135,7 +134,7 @@ description: "See what is shipping now, browse recent essays, and jump into the 
 <section class="explore-band">
   <div class="section-heading">
     <p class="eyebrow">Explore</p>
-    <h3>Keep reading and contributing</h3>
+    <h3>Read more from DUE</h3>
   </div>
   <div class="explore-links">
     <a class="explore-link" href="{{ '/essays/' | url }}">

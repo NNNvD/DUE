@@ -1,0 +1,186 @@
+/* DUE editorial polish. Direction: candid, scholarly, slightly irreverent.
+   Applied with Unslop by Damir Sokolovsky (https://github.com/heydamir/unslop),
+   CC BY 4.0. Keep the existing illustration, fonts and semantic length marks. */
+
+/* 1. Spacing: shared rhythm and bounded controls. */
+:root {
+  --space-2xs: .25rem;
+  --space-xs: .5rem;
+  --space-sm: .75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-card-padding-block: 1.25rem;
+  --space-card-padding-inline: 1.5rem;
+}
+*, *::before, *::after { box-sizing: border-box; }
+.page-shell { max-width: 1172px; margin-top: 32px; }
+.site-header { gap: 24px; padding-bottom: 16px; margin-bottom: 24px; }
+.home-card { padding: 24px; }
+.button-link { min-height: 44px; padding: 12px 20px; max-width: 100%; }
+.filter-control { gap: 8px; padding-block: 12px; }
+.filter input, .filter select, .filter-group select, .filter-group input[type="date"] { min-height: 44px; padding: 8px 12px; }
+
+/* 2. Color: bright category marks, accessible ink, quiet surroundings. */
+:root {
+  --accent: #0b736b;
+  --accent-2: #78339f;
+  --border: #dce1e6;
+}
+a { color: var(--accent); }
+.inline-link, .explore-link .inline-link { color: var(--accent); }
+.title--magenta, .title--orange, .title--teal { color: var(--ink); }
+.site-header::after { inset: auto 0 0; height: 1px; border-radius: 0; background: var(--border); opacity: 1; }
+.site-header nav { padding: 0; background: transparent; border: 0; box-shadow: none; gap: 8px; }
+.site-header nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; background: transparent; border: 0; color: var(--muted); box-shadow: none; }
+.site-header nav a[aria-current="page"] { color: var(--accent); background: #e8f1ef; }
+.site-header nav a:hover { background: var(--bg-panel); color: var(--ink); box-shadow: none; }
+.card, .home-card, .list-card, .essay-main-card, .essay-sidebar { box-shadow: none; }
+.home-hero { box-shadow: none; }
+.home-hero__meta { background: var(--surface); backdrop-filter: none; border-color: var(--border); }
+.home-hero__stat { background: transparent; }
+.home-hero__stat + .home-hero__stat { border-left: 1px solid var(--border); }
+.button-link--primary, .button--primary, .comment-form button[type="submit"] { background: var(--accent); border-color: var(--accent); color: white; }
+.button-link--primary:hover { background: #095f59; border-color: #095f59; }
+.badge--tone-success { color: #0b655e; }
+
+/* 3. Icons: retain the existing square/triangle/circle and share symbols. */
+.length-chip__text, .length-legend, .legend-badge { letter-spacing: 0; }
+
+/* 4. Copy is shortened in templates without changing essay/policy content. */
+/* 5. Type: existing families, fewer competing weights, comfortable reading. */
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: 0; }
+.brand h1 { font-size: 20px; line-height: 1.4; letter-spacing: 0; }
+.brand small { font-size: 13px; letter-spacing: 0; }
+.eyebrow, .stat__label, .home-hero__stat-label, .filter-panel__label,
+.essay-sidebar__heading, .essay-detail-panel > summary, .comment__meta,
+.length-chip__text { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.eyebrow { font-size: 13px; color: var(--muted); }
+.home-hero .eyebrow { color: rgba(255,255,255,.9); }
+.home-hero h2 { font-weight: 600; line-height: 1.06; letter-spacing: -.02em; }
+.home-hero__stat-number, .stat__number { font-weight: 600; font-variant-numeric: tabular-nums; }
+.home-hero__stat-label, .stat__label { font-size: 13px; line-height: 1.4; }
+.badge { font-weight: 400; }
+.button-link, .filter-disclosure, .clear-filters { font-weight: 600; }
+.essay-title { font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.12; color: var(--ink); }
+.essay-content { font-size: 18px; line-height: 1.7; max-width: 68ch; }
+.essay-content p, .essay-content li { text-align: start; hyphens: manual; }
+.essay-content p { margin-block: 16px; }
+.essay-sidebar__heading, .essay-property-list dt { font-size: 13px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.filter-rail .card-title { font-size: 18px; font-weight: 600; }
+.site-footer a { font-weight: 400; }
+
+/* 6. Layout: retain section order, make the content arrive sooner. */
+.home-hero__content { min-height: 420px; padding: 48px; grid-template-columns: minmax(0,1fr); }
+.home-hero__copy { max-width: 620px; }
+.home-hero__legend { gap: 8px; padding: 0 48px 24px; }
+.home-hero__meta { right: 32px; bottom: 24px; max-width: 360px; }
+.home-main { align-items: start; gap: 24px; }
+.page-header { padding: 24px; margin-bottom: 24px; }
+.page-header h2 { margin: 0 0 8px; font-size: 28px; line-height: 1.2; }
+.page-header .lede { margin-block: 8px; }
+.length-legend { gap: 8px; margin-block: 12px; }
+.stat-grid { gap: 0; margin-top: 16px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.stat { padding: 0 16px; background: transparent; border: 0; border-left: 1px solid var(--border); border-radius: 0; }
+.stat:first-child { padding-left: 0; border-left: 0; }
+.stat:last-child { grid-column: auto; }
+.stat__number { font-size: 24px; }
+.stat__label { margin-top: 4px; }
+.essay-browser { margin-top: 0; }
+.essay-browser__grid { gap: 24px; }
+.filter-rail { padding: 20px; margin-top: 0; }
+.filters__header { gap: 12px; }
+.filters__header > div:first-child > .muted { margin-bottom: 0; }
+.filters__quick { gap: 0; }
+.essay-browser__results .section-heading > p { display: none; }
+.essay-browser__results .section-heading h3 { margin: 0; font-size: 18px; }
+.essay-browser__results { gap: 12px; }
+.results-toolbar { padding: 12px 16px; min-height: 48px; }
+.list-card { margin-block: 0; padding: 20px; }
+.list-card[hidden] { display: none; }
+.card-list { gap: 12px; }
+.essay-page { margin-top: 24px; }
+.essay-layout { grid-template-columns: minmax(0,1fr) 280px; gap: 24px; }
+.essay-main-card { padding: 32px; border-left-width: 4px; }
+.essay-sidebar { top: 24px; }
+
+/* 7. Details: modest corners, visible selection and focus. */
+.button-link, .site-header nav a, .filter-disclosure, .clear-filters,
+.filter input, .filter select, .filter-group select, .filter-group input { border-radius: 8px; }
+.view-toggle { border-radius: 10px; padding: 4px; }
+.view-toggle button { min-height: 36px; border-radius: 6px; padding: 4px 12px; }
+.view-toggle button[aria-pressed="true"] { box-shadow: none; outline: 1px solid var(--border); }
+.card, .home-card, .essay-main-card, .essay-sidebar { border-radius: 12px; }
+.legend-badge { font-size: 13px; font-weight: 400; padding: 4px 8px; background: transparent; border: 0; }
+.home-hero__legend .legend-badge { background: rgba(255,255,255,.94); color: var(--ink); }
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+/* 8. Visuals: the existing painting remains the sole hero visual. */
+@media (max-width: 960px) {
+  .essay-layout, .home-main { grid-template-columns: 1fr; }
+  .essay-sidebar { position: static; }
+}
+@media (max-width: 720px) {
+  .page-shell { margin-top: 16px; padding-inline: 16px; }
+  .site-header { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 12px; margin-bottom: 16px; }
+  .brand h1 { font-size: 18px; line-height: 1.35; margin: 0; }
+  .brand small { display: block; margin-top: 4px; }
+  .site-header nav { flex-wrap: wrap; gap: 4px; }
+  .site-header nav a { padding-inline: 10px; font-size: 14px; }
+  .breadcrumbs { font-size: 13px; margin-block: 12px; }
+  .home-hero { display: grid; margin-block: 16px 24px; }
+  .home-hero__image { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+  .home-hero::after { background: linear-gradient(90deg,rgba(20,24,31,.85),rgba(20,24,31,.4)); }
+  .home-hero__content { position: relative; inset: auto; min-height: 360px; padding: 24px; align-content: center; }
+  .home-hero__copy { width: 100%; }
+  .home-hero h2 { font-size: clamp(32px,9vw,40px); }
+  .home-hero .lede { font-size: 16px; line-height: 1.55; }
+  .home-hero .hero__actions { display: block; margin-top: 16px; }
+  .home-hero .button-link { width: auto; display: inline-flex; align-items: center; justify-content: center; }
+  .home-hero__legend { gap: 4px; padding: 12px 16px; background: var(--surface); }
+  .home-hero__legend .legend-badge { padding: 4px; font-size: 12px; background: transparent; }
+  .home-main { gap: 16px; }
+  .home-card { padding: 20px; }
+  .page-header { padding: 16px; margin-block: 16px; }
+  .page-header h2 { font-size: 26px; }
+  .page-header .lede, .page-header > .muted { font-size: 14px; line-height: 1.5; }
+  .page-header .length-legend { gap: 4px; margin-block: 8px; }
+  .page-header .legend-badge { padding: 0; font-size: 12px; }
+  .stat-grid { grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 12px; }
+  .stat { padding-inline: 12px; }
+  .stat:last-child { grid-column: auto; }
+  .stat__number { font-size: 22px; }
+  .stat__label { font-size: 12px; }
+  .essay-browser__grid { gap: 16px; }
+  .filter-rail { padding: 16px; margin: 0; }
+  .filters__header > div:first-child { display: none; }
+  .filters__quick { grid-template-columns: minmax(0,1fr) minmax(112px,.65fr); gap: 12px; align-items: end; }
+  .filter-control { padding-block: 0; border: 0; }
+  .filter-disclosure { min-height: 44px; margin: 0; padding: 8px 12px; }
+  .filter input, .filter select { font-size: 16px; }
+  .essay-browser__results .section-heading { display: none; }
+  .results-toolbar { gap: 8px; flex-direction: row; align-items: center; flex-wrap: wrap; }
+  .view-toggle button { font-size: 13px; min-height: 44px; }
+  .list-card { padding: 16px; }
+  .essay-main-card { padding: 20px; }
+  .essay-title { font-size: 32px; line-height: 1.14; }
+  .essay-content { font-size: 17px; line-height: 1.7; }
+}
+@media (max-width: 380px) {
+  .site-header nav a { padding-inline: 8px; font-size: 13px; }
+}
+
+/* 9. Motion: feedback only, with an explicit reduced-motion treatment. */
+.site-header nav a, .button-link, .latest-card--clickable,
+.list-card--clickable, .share-icon-button, .intent-option label {
+  transition: color 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+}
+.site-header nav a:hover, .button-link:hover, .latest-card--clickable:hover,
+.list-card--clickable:hover, .share-icon-button:hover, .intent-option input:checked + label {
+  transform: none; box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}

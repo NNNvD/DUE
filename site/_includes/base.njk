@@ -48,6 +48,7 @@
   <link rel="stylesheet" href="{{ stylesheet | url }}">
     {% endfor %}
   {% endif %}
+  <link rel="stylesheet" href="{{ '/assets/editorial.css' | url }}?v={{ assetVersion }}">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -65,7 +66,8 @@
       ] %}
       <nav aria-label="Primary navigation">
         {% for link in navLinks %}
-          <a{% if link.pill %} class="pill pill--outline"{% endif %} href="{{ link.href | url }}">{{ link.label }}</a>
+          {% set navCurrent = page.url and (page.url == link.href or (link.href != '/' and page.url.indexOf(link.href) == 0)) %}
+          <a{% if link.pill %} class="pill pill--outline"{% endif %}{% if navCurrent %} aria-current="page"{% endif %} href="{{ link.href | url }}">{{ link.label }}</a>
         {% endfor %}
       </nav>
     </header>
