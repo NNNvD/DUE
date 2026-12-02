@@ -2,8 +2,8 @@ const { test, expect } = require("@playwright/test");
 
 const homePath = "/DUE/";
 const essaysPath = "/DUE/essays/";
-const publishedEssayPath = "/DUE/essays/published/a-short-defense-of-imperfect-publishing/";
-const publishedEssayUrl = "http://localhost:8080/DUE/essays/published/a-short-defense-of-imperfect-publishing/";
+const publishedEssayPath = "/DUE/essays/published/why-we-academics-should-stop-writing-papers/";
+const publishedEssayUrl = `https://nnnvd.github.io${publishedEssayPath}`;
 
 test.describe("frontend smoke", () => {
   test("home page renders primary content and navigation", async ({ page }) => {
@@ -13,21 +13,21 @@ test.describe("frontend smoke", () => {
     await expect(page.getByRole("heading", { name: "Propose. Panic. Publish." })).toBeVisible();
     await expect(page.locator('link[rel="stylesheet"][href^="/DUE/assets/style.css?v="]')).toHaveCount(1);
     await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Essays", exact: true })).toHaveAttribute("href", "/DUE/essays/");
+    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Essays", exact: true })).toHaveAttribute("href", "/DUE/essays/");
   });
 
   test("essay library search narrows results client-side", async ({ page }) => {
     await page.goto(essaysPath);
 
-    await expect(page.getByRole("heading", { name: "Filter and search every essay" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Essay library", exact: true })).toBeVisible();
 
     const results = page.locator("[data-search-results] article");
     await expect(results.first()).toBeVisible();
 
-    await page.locator("[data-filter-search]").fill("imperfect publishing");
+    await page.locator("[data-filter-search]").fill("Moratorium on Box");
 
     await expect(results).toHaveCount(1);
-    await expect(page.getByRole("link", { name: "A Short Defense of Imperfect Publishing", exact: true })).toBeVisible();
+    await expect(results.first().getByRole("link", { name: "Moratorium on Box", exact: true })).toBeVisible();
   });
 
   test("essay library cards show the correct published timing labels", async ({ page }) => {
@@ -36,11 +36,11 @@ test.describe("frontend smoke", () => {
     const searchInput = page.locator("[data-filter-search]");
     const results = page.locator("[data-search-results] article");
 
-    await searchInput.fill("A Short Defense of Imperfect Publishing");
+    await searchInput.fill("Why I do what I do");
     await expect(results).toHaveCount(1);
     await expect(results.first()).toContainText("Finished on time");
 
-    await searchInput.fill("On Deadlines and Honesty");
+    await searchInput.fill("Moratorium on Box");
     await expect(results).toHaveCount(1);
     await expect(results.first()).toContainText("Unfinished on time");
   });
@@ -83,7 +83,7 @@ test.describe("frontend smoke", () => {
     const sidebar = page.locator(".essay-sidebar");
 
     await expect(layout).toHaveCSS("display", "grid");
-    await expect(article).toHaveCSS("border-left-width", "6px");
+    await expect(article).toHaveCSS("border-left-width", "4px");
     await expect(page.locator(".share-icon-button")).toHaveCount(4);
 
     const articleBox = await article.boundingBox();
@@ -103,7 +103,7 @@ test.describe("frontend smoke", () => {
 
   test("published essay comment form validates required fields", async ({ page }) => {
     await page.goto(publishedEssayPath);
-    await page.getByRole("button", { name: "Send feedback" }).click();
+    await page.getByRole("button", { name: "Open prefilled GitHub issue" }).click();
 
     await expect(page.locator("[data-comment-status]")).toHaveText("Please fix the highlighted fields.");
     await expect(page.locator('[data-error-for="intent"]')).toHaveText("Choose Minor or Major so we can route your note.");
@@ -111,28 +111,23 @@ test.describe("frontend smoke", () => {
     await expect(page.locator('[data-error-for="comment"]')).toHaveText("Share a short note so we know what to change.");
   });
 
-  test("published essay comment form can submit through the configured endpoint", async ({ page }) => {
-    await page.route("**/api/submit-comment", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          success: true,
-          message: "Thanks for sharing feedback. We will review it soon.",
-        }),
-      });
+  test("published essay feedback prepares a GitHub issue without sending it", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__issueUrl = null;
+      window.open = (url) => { window.__issueUrl = url; return {}; };
     });
 
     await page.goto(publishedEssayPath);
     await page.locator("#intent-minor").check();
     await page.locator("#comment-name").fill("Frontend smoke test");
     await page.locator("#comment-body").fill("This is a longer smoke-test comment to verify the frontend submission flow.");
-    await page.getByRole("button", { name: "Send feedback" }).click();
+    await page.getByRole("button", { name: "Open prefilled GitHub issue" }).click();
 
-    await expect(page.locator("[data-comment-status]")).toHaveText(
-      "Thanks for sharing feedback. We will review it soon."
-    );
-    await expect(page.locator("#comment-name")).toHaveValue("");
-    await expect(page.locator("#comment-body")).toHaveValue("");
+    await expect(page.locator("[data-comment-status]")).toContainText("A prefilled GitHub issue opened");
+    const target = new URL(await page.evaluate(() => window.__issueUrl));
+    expect(target.origin).toBe("https://github.com");
+    expect(target.pathname.toLowerCase()).toBe("/nnnvd/due/issues/new");
+    expect(target.searchParams.get("body")).toContain(publishedEssayUrl);
+    expect(target.searchParams.get("body")).toContain("Frontend smoke test");
   });
 });

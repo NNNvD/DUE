@@ -12,9 +12,8 @@ pageStylesheets:
 {% set totalCount = publishedCount + draftCount %}
 
 <section class="page-header card">
-  <p class="eyebrow">Library</p>
   <h2>Essay library</h2>
-  <p class="lede">Explore published essays and works in progress, including their publication status, authors, and topics.</p>
+  <p class="lede">Essays and drafts, with their deadlines and revision histories.</p>
   <div class="length-legend" aria-label="Essay length legend">
     <span class="legend-badge legend-badge--square magenta">Tiny · 250–500 words</span>
     <span class="legend-badge legend-badge--triangle orange">Minute · 500–1000 words</span>
@@ -41,16 +40,14 @@ pageStylesheets:
     <aside class="card filters filter-rail">
       <div class="filters__header">
         <div>
-          <p class="eyebrow">Search & filter</p>
-          <h3 class="card-title">Find an essay by keyword, author, or length</h3>
-          <p class="muted">Search titles, keywords, authors, and coauthors. Refine the list with optional filters.</p>
+          <h3 class="card-title">Find an essay</h3>
         </div>
         <div class="filters__quick">
           <div class="filter-control filter-control--wide">
             <label class="filter-panel__label" for="essay-search-input">Search</label>
             <label class="filter">
               <span class="visually-hidden">Search essays</span>
-              <input id="essay-search-input" type="search" name="q" placeholder="Try 'deadlines' or 'publishing'" data-filter-search>
+              <input id="essay-search-input" type="search" name="q" placeholder="Title, keyword or author" data-filter-search>
             </label>
           </div>
 
@@ -133,9 +130,7 @@ pageStylesheets:
 
     <div class="essay-browser__results stack">
       <div class="section-heading">
-        <p class="eyebrow">Interactive browser</p>
-        <h3>Filter and search essays and drafts</h3>
-        <p class="muted">Results update instantly as you search. Active filters can be removed one at a time.</p>
+        <h3>Essays and drafts</h3>
       </div>
       <div class="results-toolbar" data-results-toolbar hidden>
         <div class="results-toolbar__summary">
